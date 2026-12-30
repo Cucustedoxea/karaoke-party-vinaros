@@ -1,35 +1,38 @@
-# Karaoke Party Vinaròs — actualización de asistente
+# Karaoke Party Vinaròs
 
-Este paquete parte de los archivos que enviaste. Conserva el diseño, la carta, el chat y las funciones de voz existentes.
+Proyecto Node.js de Karaoke Party Vinaròs. Mantiene la web original y añade persistencia PostgreSQL, moderación de reseñas y panel privado.
 
-## Mejora incluida en esta actualización
-- El servidor entrega al asistente la carta completa con los precios de tarde y noche.
-- Puede contestar preguntas concretas sobre precios y comparar bebidas sin remitir genéricamente al usuario a la carta.
-- Se han añadido instrucciones para no inventar información y pedir aclaración cuando no se especifica la tarifa.
+## Variables necesarias en Render
 
-## Ejecutar
-Requiere Node.js 20 o superior:
+Configura estas variables en Render → Environment:
 
-```bash
-npm install
-npm start
-```
-
-## Configuración de IA en Render
-En el servicio web, abre Environment y configura:
-- `OPENAI_API_KEY`: tu clave privada de API de OpenAI.
+- `DATABASE_URL`: cadena URI del **Session pooler** de Supabase, con la contraseña real. No la publiques ni la subas a GitHub.
+- `DATABASE_SSL=true`
+- `ADMIN_PASSWORD`: contraseña larga y exclusiva para el panel.
+- `OPENAI_API_KEY`: opcional para respuestas abiertas de IA.
 - `OPENAI_MODEL`: opcional; por defecto `gpt-4.1-mini`.
 
-No pongas la clave en `app.js`, `index.html` ni en GitHub.
+No pongas secretos en `.env.example`, HTML, JavaScript del navegador ni GitHub.
 
-## Importante: funciones que todavía requieren implementación
-Este paquete NO afirma tener ya implementados los módulos completos de reseñas con moderación, panel privado, estadísticas reales, avisos administrables, reservas ni base de datos persistente. El formulario de opinión del proyecto original aún muestra un mensaje provisional. Esos módulos requieren endpoints, autenticación de administrador y almacenamiento persistente, y deben añadirse y probarse antes de anunciarlos como disponibles.
+## Instalación
 
-## Datos de negocio aún pendientes
-Teléfono, WhatsApp, correo, enlaces sociales, fotos oficiales y detalles de reservas/eventos deben confirmarse antes de publicarse.
+Requiere Node.js 20 o superior. Render ejecuta `npm install` y `npm start`. La dependencia `pg` se instala desde `package.json`.
 
+## Panel
 
-## Corrección adicional del asistente
-- Las preguntas sobre la bebida más cara o más barata se calculan directamente desde los precios reales definidos en `server.mjs`, sin depender de que la API de IA esté configurada.
-- Si falta `OPENAI_API_KEY` o falla el servicio, el chat muestra un error claro en lugar de sustituirlo silenciosamente por una respuesta genérica.
-- Para respuestas abiertas y conversación natural sigue siendo necesaria una clave válida en las variables de entorno de Render.
+`/admin` permite iniciar sesión con `ADMIN_PASSWORD`, moderar reseñas, editar carta y precios, gestionar estados de reservas (cuando existan registros) y crear eventos.
+
+## Base de datos
+
+Al arrancar con `DATABASE_URL`, el servidor crea las tablas `menu_items`, `reviews`, `reservations` y `events`. La carta inicial se importa una sola vez si `menu_items` está vacía. Las reseñas nuevas quedan pendientes de aprobación. Solo las aprobadas se muestran públicamente.
+
+## Copias de seguridad
+
+La persistencia de PostgreSQL evita depender del disco efímero de Render, pero **no equivale a una copia de seguridad**. Antes de usar el sistema con datos reales, configura y verifica backups de Supabase y prueba una restauración. El panel no debe considerarse un sustituto de backups.
+
+## Funciones todavía pendientes
+
+- No existe todavía un formulario público de reservas conectado; la sección de reservas del panel permite gestionar registros si se incorporan por una integración posterior.
+- No se ha implementado subida de fotografías ni estadísticas de visitas reales.
+- La autenticación del panel usa sesiones en memoria; al reiniciar el servidor se cerrarán las sesiones activas.
+- No se ha probado contra el proyecto Supabase real del propietario; la conexión debe verificarse en Render después de configurar `DATABASE_URL`.
