@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a10"><meta name="description" content="Karaoke Party Vinaròs: tu voz, tu escenario, tu noche. Consulta la carta de bebidas, horarios y ubicación.">
+  <title>Karaoke Party Vinaròs | Tu voz. Tu escenario. Tu noche.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Karaoke Party Vinaròs, inicio"><span class="brand-icon">♫</span><span>KARAOKE <b>PARTY</b><small>VINARÒS</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav id="mainNav">
+      <a href="#inicio">Inicio</a><a href="#karaoke">El karaoke</a><a href="#carta">Carta de bebidas</a><a href="#eventos">Eventos y concursos</a><a href="#galeria">Galería</a><a href="#horarios">Horarios</a><a href="#contacto">Ubicación y contacto</a><a href="#opinion">Tu opinión nos importa</a>
+    </nav>
+    <div class="top-actions"><button class="sound-btn" id="soundBtn" title="Activar o pausar sonido decorativo">♫</button><label class="language-picker" aria-label="Seleccionar idioma">🌐 <select id="languageSelect" aria-label="Seleccionar idioma"><option value="es">Castellano</option></select></label></div>
+  </header>
+
+  <main>
+    <section class="hero panel" id="inicio">
+      <div class="hero-copy"><span class="eyebrow">VINARÒS · CASTELLÓ</span><h1>KARAOKE<br><em>PARTY</em><br>VINARÒS</h1><p class="tagline">TU VOZ. TU ESCENARIO. TU NOCHE.</p><p>La noche es tuya. Ven a cantar y compartir tu escenario favorito.</p><a class="button outline" href="#karaoke">Descubrir el karaoke <span>↗</span></a><div class="open-pill"><i></i><span id="openStatus">Consulta nuestros horarios</span></div></div>
+      <div class="hero-art" aria-label="Micrófono de karaoke"><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mic-ring"><div class="mic">🎙</div><div class="logo-word">KARAOKE</div><div class="logo-script">Party</div><div class="logo-city">VINARÒS</div></div><div class="spark spark-one">✦</div><div class="spark spark-two">✧</div></div>
+    </section>
+
+    <section class="panel section-panel" id="karaoke"><span class="eyebrow">CANTA · CELEBRA · COMPARTE</span><h2>EL KARAOKE</h2><p class="lead">Un espacio para cantar, celebrar y compartir la noche. Estamos preparando cada detalle para darte la bienvenida.</p><div class="feature-grid"><article class="feature"><span>♫</span><h3>Tu escenario</h3><p>Elige tu canción y conviértete en protagonista.</p></article><article class="feature"><span>✦</span><h3>Tu gente</h3><p>Ven con amigos y comparte una noche diferente.</p></article><article class="feature"><span>♪</span><h3>Tu noche</h3><p>Un ambiente para disfrutar de la música y la compañía.</p></article></div></section>
+
+    <section class="panel section-panel" id="carta"><span class="eyebrow">ALGO PARA CADA MOMENTO</span><h2>CARTA DE BEBIDAS</h2><p class="lead">Selecciona la tarifa que quieras consultar. La opción automática utiliza el horario local del establecimiento.</p>
+      <div class="tariff-switch" role="group" aria-label="Tarifa de bebidas"><button data-tariff="day" class="active">☀ Tarde · 18:00–22:00</button><button data-tariff="night">☾ Noche · 22:00–07:30</button><button data-tariff="auto">↻ Automática</button></div><div class="tariff-note"><span>◷ <b id="localClock">Hora local</b></span><span id="tariffMessage">Mostrando tarifa de tarde.</span></div>
+      <div class="menu-tools"><label class="search-box">⌕ <input id="menuSearch" type="search" placeholder="Buscar una bebida…" aria-label="Buscar bebida"></label><button class="expand-btn" id="expandAll">Expandir categorías</button></div>
+      <div id="menuCategories" class="menu-categories"></div>
+    </section>
+
+    <section class="panel section-panel" id="eventos"><span class="eyebrow">PRÓXIMAMENTE</span><h2>EVENTOS Y CONCURSOS</h2><div class="empty-state"><span>▦</span><p>Próximamente anunciaremos aquí nuestras fiestas y concursos.</p></div></section>
+    <section class="panel section-panel" id="galeria"><span class="eyebrow">ASÍ SE VIVE LA NOCHE</span><h2>GALERÍA</h2><div class="empty-state"><span>♫</span><p>Estamos preparando la galería. Las fotografías oficiales estarán disponibles próximamente.</p></div></section>
+
+    <section class="panel section-panel" id="horarios"><span class="eyebrow">TE ESPERAMOS</span><h2>HORARIOS</h2><div class="hours-grid"><div class="hours-card"><span class="gold-icon">☀</span><div><h3>Horario de tarde</h3><p><b>Miércoles–Domingo</b><br>18:00–22:00</p><small>Lunes y martes: cerrado por la tarde.</small></div></div><div class="hours-card"><span class="gold-icon">☾</span><div><h3>Horario de noche</h3><p><b>Lunes–Domingo</b><br>22:00–07:30 del día siguiente</p></div></div></div><p class="fineprint">Los horarios se muestran según la información facilitada para la web.</p></section>
+
+    <section class="panel section-panel" id="contacto"><span class="eyebrow">VEN A VERNOS</span><h2>UBICACIÓN Y CONTACTO</h2><p class="lead">Visítanos en Vinaròs. Consulta la dirección para llegar.</p><div class="contact-card"><div class="contact-main"><span class="gold-icon">♫</span><div><small>ESTABLECIMIENTO</small><h3>Karaoke Party Vinaròs</h3></div></div><div class="contact-row"><span class="gold-icon">⌖</span><div><small>DIRECCIÓN</small><p>Carrer de l'Àngel, 11<br>12500 Vinaròs, Castelló, España.</p></div></div><div class="contact-grid"><div class="contact-row"><span class="gold-icon">⌕</span><div><small>TELÉFONO</small><p class="pending">Pendiente de añadir</p></div></div><div class="contact-row"><span class="gold-icon">◉</span><div><small>WHATSAPP</small><p class="pending">Pendiente de añadir</p></div></div><div class="contact-row"><span class="gold-icon">✉</span><div><small>CORREO ELECTRÓNICO</small><p class="pending">Pendiente de añadir</p></div></div></div><div class="map-wrap"><iframe title="Mapa de Karaoke Party Vinaròs" loading="lazy" src="https://www.google.com/maps?q=Carrer%20de%20l%27%C3%80ngel%2C%2011%2C%20Vinar%C3%B2s%2C%20Castell%C3%B3&output=embed"></iframe></div><a class="button gold" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Carrer+de+l%27%C3%80ngel+11+12500+Vinar%C3%B2s+Castell%C3%B3">⌖ Cómo llegar ↗</a></div></section>
+
+    <section class="panel section-panel" id="opinion"><span class="eyebrow">QUEREMOS ESCUCHARTE</span><h2>TU OPINIÓN NOS IMPORTA</h2><p class="lead">Queremos que cada noche sea mejor. Comparte tu valoración o una sugerencia de forma voluntaria.</p><form id="reviewForm"><label>¿Cómo valorarías tu experiencia?</label><div class="stars" role="radiogroup" aria-label="Valoración"><button type="button" data-rating="1" aria-label="1 estrella">☆</button><button type="button" data-rating="2" aria-label="2 estrellas">☆</button><button type="button" data-rating="3" aria-label="3 estrellas">☆</button><button type="button" data-rating="4" aria-label="4 estrellas">☆</button><button type="button" data-rating="5" aria-label="5 estrellas">☆</button></div><label for="reviewText">Comentario o sugerencia (opcional)</label><textarea id="reviewText" placeholder="Cuéntanos qué podemos mejorar…" rows="4"></textarea><button class="button gold" type="submit">➤ Enviar opinión</button><p class="form-note" id="reviewNote">Las opiniones se mostrarán cuando se conecte un sistema de recepción y moderación.</p></form><div class="reviews"><h3>Opiniones de nuestros visitantes</h3><p class="rating-line">★★★★★ <span>Opiniones próximamente</span></p></div></section>
+
+    <details class="about-details"><summary>Sobre nosotros <span>⌄</span></summary><p>Un espacio en Vinaròs para disfrutar de la música, cantar y compartir buenos momentos. Muy pronto ampliaremos esta sección con la historia y los detalles del establecimiento.</p></details>
+  </main>
+
+  <footer><span>© 2026 Karaoke Party Vinaròs</span><span class="footer-address">Carrer de l'Àngel, 11 · 12500 Vinaròs, Castelló, España.</span><span>Tu voz. Tu escenario. Tu noche.</span></footer>
+
+  <button class="chat-launcher" id="chatLauncher" aria-label="Abrir asistente virtual"><span>✦</span><small>IA</small></button>
+  <aside class="chat-panel" id="chatPanel" aria-label="Asistente virtual" aria-hidden="true"><div class="chat-head"><div><span class="chat-avatar">✦</span><div><b>Asistente Karaoke Party</b><small>Ayuda virtual · disponible</small></div></div><button id="chatClose" aria-label="Cerrar chat">×</button></div><div class="chat-messages" id="chatMessages"><div class="message bot">¡Hola! 👋 Soy el asistente virtual de Karaoke Party Vinaròs. Puedo ayudarte con horarios, ubicación y carta de bebidas. ¿Qué quieres saber?</div></div><div class="quick-questions"><button>¿Cuál es el horario?</button><button>¿Dónde estáis?</button><button>¿Qué bebidas tenéis?</button></div><form id="chatForm" class="chat-form"><input id="chatInput" placeholder="Escribe tu pregunta…" autocomplete="off" aria-label="Tu pregunta"><button type="submit" aria-label="Enviar">➤</button></form><p class="chat-foot">Asistente informativo. Confirma los datos directamente con el local.</p></aside>
+  <script src="app.js"></script>
+</body></html>
