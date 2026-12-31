@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -17,6 +18,7 @@ input,textarea,select{width:100%;padding:11px;border:1px solid #3a465b;border-ra
 button{background:var(--gold);color:#17130a;border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer;margin:3px}
 button.secondary{background:#344156;color:white}
 button.danger{background:#a83e4b;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
 .hidden{display:none}
 .muted{color:var(--muted)}
@@ -32,7 +34,8 @@ small{color:var(--muted)}
 .event-preview{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .event-preview img,.event-thumb{width:110px;height:85px;object-fit:cover;border-radius:8px;border:1px solid #3a465b}
 .event-images{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.event-images img{width:min(180px,45%);max-height:160px;object-fit:cover;border-radius:8px}
+.event-images img{width:min(180px,45%);height:140px;object-fit:cover;border-radius:8px}
+.event-actions{margin-top:12px}
 </style>
 </head>
 <body>
@@ -300,12 +303,38 @@ async function reservation(id,status){
 
 async function loadEvents(){
  const d=await api('/api/admin/events');
+ if(!Array.isArray(d.events))throw Error('Respuesta de eventos no válida');
+
  $('#eventList').innerHTML=d.events.map(x=>`
  <article class="item">
   <b>${esc(x.title)}</b> · ${esc(x.event_date)}
   <p>${esc(x.details)}</p>
-  ${(Array.isArray(x.image_urls)&&x.image_urls.length)?`<div class="event-images">${x.image_urls.map(u=>`<img src="${esc(u)}" alt="Fotografía de ${esc(x.title)}" loading="lazy">`).join('')}</div>`:''}
+  ${(Array.isArray(x.image_urls)&&x.image_urls.length)?`
+   <div class="event-images">
+    ${x.image_urls.map(u=>`<img src="${esc(u)}" alt="Fotografía de ${esc(x.title)}" loading="lazy">`).join('')}
+   </div>`:''}
+  <div class="event-actions">
+   <button class="danger" onclick="deleteEvent(${Number(x.id)})">Eliminar evento</button>
+  </div>
  </article>`).join('')||'<p>No hay eventos.</p>';
+}
+
+async function deleteEvent(id){
+ if(!confirm('¿Seguro que quieres eliminar este evento? Esta acción no se puede deshacer.'))return;
+
+ try{
+  await api('/api/admin/events/'+id,{
+   method:'DELETE'
+  });
+  $('#eventMsg').textContent='Evento eliminado correctamente.';
+  $('#eventMsg').className='ok';
+  await loadEvents();
+
+  const d=await api('/api/admin/summary');
+  $('#activeEvents').textContent=d.activeEvents;
+ }catch(e){
+  alert('No se pudo eliminar el evento: '+e.message);
+ }
 }
 
 function selectedEventFiles(){
@@ -321,12 +350,14 @@ $('#eventImages').addEventListener('change',()=>{
 async function uploadEventImage(file){
  if(file.size>5*1024*1024)throw Error(`${file.name}: supera los 5 MB.`);
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error(`${file.name}: formato no permitido.`);
+
  const data=await new Promise((resolve,reject)=>{
   const reader=new FileReader();
   reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');
   reader.onerror=()=>reject(Error('No se pudo leer '+file.name));
   reader.readAsDataURL(file);
  });
+
  const result=await api('/api/admin/events/upload',{
   method:'POST',
   body:JSON.stringify({mime_type:file.type,data})
@@ -338,15 +369,19 @@ $('#eventForm').onsubmit=async e=>{
  e.preventDefault();
  const button=$('#publishEvent');
  button.disabled=true;
+
  try{
   const files=selectedEventFiles();
   if(files.length>8)throw Error('Puedes subir como máximo 8 fotografías por evento.');
+
   $('#eventMsg').textContent='Subiendo fotografías…';
   const image_urls=[];
+
   for(let i=0;i<files.length;i++){
    $('#eventMsg').textContent=`Subiendo fotografía ${i+1} de ${files.length}…`;
    image_urls.push(await uploadEventImage(files[i]));
   }
+
   $('#eventMsg').textContent='Publicando evento…';
   await api('/api/admin/events',{
    method:'POST',
@@ -357,11 +392,15 @@ $('#eventForm').onsubmit=async e=>{
     image_urls
    })
   });
+
   e.target.reset();
   $('#eventImagePreview').innerHTML='';
   $('#eventMsg').textContent='Evento publicado correctamente.';
   $('#eventMsg').className='ok';
   await loadEvents();
+
+  const d=await api('/api/admin/summary');
+  $('#activeEvents').textContent=d.activeEvents;
  }catch(error){
   $('#eventMsg').textContent=error.message;
   $('#eventMsg').className='error';
