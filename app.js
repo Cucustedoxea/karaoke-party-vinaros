@@ -1,4 +1,3 @@
-
 // Navegación multipágina: cada apartado se muestra como una página independiente.
 const pageLabels={inicio:'Inicio',karaoke:'El karaoke',carta:'Carta de bebidas',eventos:'Eventos y concursos',galeria:'Galería',horarios:'Horarios',contacto:'Ubicación y contacto',opinion:'Tu opinión nos importa','sobre-nosotros':'Sobre nosotros'};
 const pageSections=[...document.querySelectorAll('[data-page]')];
@@ -39,18 +38,38 @@ document.querySelectorAll('[data-tariff]').forEach(btn=>btn.addEventListener('cl
 function autoTariff(){const d=new Date(),day=d.getDay(),h=d.getHours()+d.getMinutes()/60;return (h>=22||h<7.5)?'night':((day>=3||day===0)&&h>=18&&h<22)?'day':'day'}
 document.getElementById('menuSearch').addEventListener('input',renderMenu);document.getElementById('expandAll').addEventListener('click',()=>{const cats=[...document.querySelectorAll('.menu-category')],expand=cats.some(x=>x.classList.contains('closed'));cats.forEach(x=>x.classList.toggle('closed',!expand));document.getElementById('expandAll').textContent=expand?'Contraer categorías':'Expandir categorías'});
 
+// Estado de apertura según los horarios del establecimiento.
 function updateClock(){
- const d=new Date();
- document.getElementById('localClock').textContent='Hora local: '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
- const h=d.getHours()+d.getMinutes()/60,day=d.getDay();
- const open=(h>=22||h<7.5||((day>=3||day===0)&&h>=18&&h<22));
- const status=document.getElementById('openStatus');
- status.textContent=open?'ABIERTO AHORA':'CERRADO AHORA';
- status.parentElement.classList.toggle('is-open',open);
- status.parentElement.classList.toggle('is-closed',!open);
+  const now=new Date();
+  const day=now.getDay();
+  const hour=now.getHours()+now.getMinutes()/60;
+  const open=hour>=22||hour<7.5||((day>=3||day===0)&&hour>=18&&hour<22);
+  const statusText=open?'ABIERTO AHORA':'CERRADO AHORA';
+  const heroStatus=document.getElementById('openStatus');
+  const currentStatus=document.getElementById('currentStatus');
+  const currentStatusText=document.getElementById('currentStatusText');
+  const pill=document.getElementById('openStatusLink');
+  if(heroStatus)heroStatus.textContent=statusText;
+  if(currentStatusText)currentStatusText.textContent=statusText;
+  if(pill){
+    pill.classList.toggle('is-open',open);
+    pill.classList.toggle('is-closed',!open);
+  }
+  if(currentStatus){
+    currentStatus.classList.toggle('is-open',open);
+    currentStatus.classList.toggle('is-closed',!open);
+  }
+  const clock=document.getElementById('localClock');
+  if(clock){
+    clock.textContent='Hora local: '+now.toLocaleTimeString('es-ES',{
+      hour:'2-digit',
+      minute:'2-digit',
+      timeZone:'Europe/Madrid'
+    });
+  }
 }
 updateClock();
-setInterval(updateClock,60000);
+setInterval(updateClock,30000);
 
 const chatPanel=document.getElementById('chatPanel'),chatMessages=document.getElementById('chatMessages');
 const voiceInputBtn=document.getElementById('voiceInputBtn'),voiceOutputBtn=document.getElementById('voiceOutputBtn'),voiceStatus=document.getElementById('voiceStatus');
