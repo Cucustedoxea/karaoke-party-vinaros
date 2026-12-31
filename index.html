@@ -7,6 +7,60 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr));
+      gap: 22px;
+      margin-top: 25px;
+    }
+    .event-card {
+      overflow: hidden;
+      border: 1px solid rgba(229,184,92,.3);
+      border-radius: 14px;
+      background: rgba(255,255,255,.035);
+    }
+    .event-card-content {
+      padding: 18px;
+    }
+    .event-card h3 {
+      margin: 0 0 8px;
+    }
+    .event-date {
+      color: #e5b85c;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .event-card p {
+      white-space: pre-wrap;
+    }
+    .event-photo-gallery {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 5px;
+      padding: 5px;
+    }
+    .event-photo-gallery img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 7px;
+      cursor: zoom-in;
+    }
+    .event-photo-gallery img:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .event-empty {
+      padding: 25px;
+      text-align: center;
+    }
+    @media(max-width:500px) {
+      .event-photo-gallery img {
+        height: 135px;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -33,7 +87,18 @@
       <div id="menuCategories" class="menu-categories"></div>
     </section>
 
-    <section class="panel section-panel page-section" id="eventos" data-page="eventos"><span class="eyebrow">PRÓXIMAMENTE</span><h2>EVENTOS Y CONCURSOS</h2><div class="empty-state"><span>▦</span><p>Próximamente anunciaremos aquí nuestras fiestas y concursos.</p></div></section>
+    <section class="panel section-panel page-section" id="eventos" data-page="eventos">
+      <span class="eyebrow">AGENDA Y NOVEDADES</span>
+      <h2>EVENTOS Y CONCURSOS</h2>
+      <p class="lead">Descubre nuestras próximas fiestas, concursos y celebraciones.</p>
+      <div id="publicEvents" class="events-grid">
+        <div class="empty-state event-empty">
+          <span>▦</span>
+          <p>Estamos preparando nuestros próximos eventos. ¡Vuelve pronto!</p>
+        </div>
+      </div>
+    </section>
+
     <section class="panel section-panel page-section" id="galeria" data-page="galeria"><span class="eyebrow">ASÍ SE VIVE LA NOCHE</span><h2>GALERÍA</h2><div class="empty-state"><span>♫</span><p>Estamos preparando la galería. Las fotografías oficiales estarán disponibles próximamente.</p></div></section>
 
     <section class="panel section-panel page-section" id="horarios" data-page="horarios"><span class="eyebrow">TE ESPERAMOS</span><h2>HORARIOS</h2><div class="hours-grid"><div class="hours-card"><span class="gold-icon">☀</span><div><h3>Horario de tarde</h3><p><b>Miércoles–Domingo</b><br>18:00–22:00</p><small>Lunes y martes: cerrado por la tarde.</small></div></div><div class="hours-card"><span class="gold-icon">☾</span><div><h3>Horario de noche</h3><p><b>Lunes–Domingo</b><br>22:00–07:30 del día siguiente</p></div></div></div><p class="fineprint">Los horarios se muestran según la información facilitada para la web.</p></section>
