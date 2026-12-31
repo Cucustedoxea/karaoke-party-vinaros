@@ -38,7 +38,20 @@ renderMenu();
 document.querySelectorAll('[data-tariff]').forEach(btn=>btn.addEventListener('click',()=>{tariff=btn.dataset.tariff==='auto'?autoTariff():btn.dataset.tariff;document.querySelectorAll('[data-tariff]').forEach(b=>b.classList.toggle('active',b===btn));document.getElementById('tariffMessage').textContent=btn.dataset.tariff==='auto'?'Tarifa automática según el horario local.':`Mostrando tarifa de ${tariff==='day'?'tarde':'noche'}.`;renderMenu()}));
 function autoTariff(){const d=new Date(),day=d.getDay(),h=d.getHours()+d.getMinutes()/60;return (h>=22||h<7.5)?'night':((day>=3||day===0)&&h>=18&&h<22)?'day':'day'}
 document.getElementById('menuSearch').addEventListener('input',renderMenu);document.getElementById('expandAll').addEventListener('click',()=>{const cats=[...document.querySelectorAll('.menu-category')],expand=cats.some(x=>x.classList.contains('closed'));cats.forEach(x=>x.classList.toggle('closed',!expand));document.getElementById('expandAll').textContent=expand?'Contraer categorías':'Expandir categorías'});
-function updateClock(){const d=new Date();document.getElementById('localClock').textContent='Hora local: '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});const h=d.getHours()+d.getMinutes()/60,day=d.getDay();const open=(h>=22||h<7.5||((day>=3||day===0)&&h>=18&&h<22));document.getElementById('openStatus').textContent=open?'HORARIO DE APERTURA':'Consulta nuestros horarios';}updateClock();setInterval(updateClock,60000);
+
+function updateClock(){
+ const d=new Date();
+ document.getElementById('localClock').textContent='Hora local: '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+ const h=d.getHours()+d.getMinutes()/60,day=d.getDay();
+ const open=(h>=22||h<7.5||((day>=3||day===0)&&h>=18&&h<22));
+ const status=document.getElementById('openStatus');
+ status.textContent=open?'ABIERTO AHORA':'CERRADO AHORA';
+ status.parentElement.classList.toggle('is-open',open);
+ status.parentElement.classList.toggle('is-closed',!open);
+}
+updateClock();
+setInterval(updateClock,60000);
+
 const chatPanel=document.getElementById('chatPanel'),chatMessages=document.getElementById('chatMessages');
 const voiceInputBtn=document.getElementById('voiceInputBtn'),voiceOutputBtn=document.getElementById('voiceOutputBtn'),voiceStatus=document.getElementById('voiceStatus');
 let speakReplies=true,recognition=null,isListening=false;
@@ -65,16 +78,11 @@ function paintRating(){ratingButtons.forEach(x=>{const active=Number(x.dataset.r
 ratingButtons.forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{rating=Number(b.dataset.rating);paintRating();document.getElementById('reviewNote').textContent=`Has seleccionado ${rating} de 5 estrellas.`;});});
 async function loadApprovedReviews(){const root=document.getElementById('approvedReviews');if(!root)return;try{const r=await fetch('/api/reviews');const d=await r.json();root.innerHTML=d.reviews.length?d.reviews.map(x=>`<article class="review-entry"><b>${escapeHtml(x.alias)}</b> <span>${'★'.repeat(x.rating)}</span><p>${escapeHtml(x.comment)}</p>${x.admin_reply?`<p><b>Respuesta:</b> ${escapeHtml(x.admin_reply)}</p>`:''}</article>`).join(''):'<p class="rating-line">★★★★★ <span>Aún no hay opiniones publicadas.</span></p>';}catch{root.textContent='No se pudieron cargar las opiniones.'}}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-// Carga los eventos publicados y muestra sus fotografías.
 function loadPublicEvents(){
  const root=document.getElementById('publicEvents');
  if(!root)return;
  fetch('/api/events')
-  .then(response=>{
-   if(!response.ok)throw new Error('No se pudieron cargar los eventos');
-   return response.json();
-  })
+  .then(response=>{if(!response.ok)throw new Error('No se pudieron cargar los eventos');return response.json();})
   .then(data=>{
    root.replaceChildren();
    const events=Array.isArray(data.events)?data.events:[];
