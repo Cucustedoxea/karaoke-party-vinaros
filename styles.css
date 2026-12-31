@@ -1116,3 +1116,37 @@ main .hero.page-section { margin-top: 46px; }
 
   #eventos .event-card-content { padding: 14px; }
 }
+
+
+/* Indicador de apertura: verde cuando está abierto y rojo cuando está cerrado.
+   El JavaScript puede marcarlo con is-open / is-closed o data-open. */
+
+.open-pill.is-open,
+.open-pill.open,
+.open-pill[data-open="true"] {
+  border-color: #278a57;
+  color: #a9efc5;
+  background: #123322;
+}
+
+.open-pill.is-open i,
+.open-pill.open i,
+.open-pill[data-open="true"] i {
+  background: #35d477;
+  box-shadow: 0 0 9px #35d47788;
+}
+
+.open-pill.is-closed,
+.open-pill.closed,
+.open-pill[data-open="false"] {
+  border-color: #a43b43;
+  color: #ffb5b8;
+  background: #35171b;
+}
+
+.open-pill.is-closed i,
+.open-pill.closed i,
+.open-pill[data-open="false"] i {
+  background: #f04452;
+  box-shadow: 0 0 9px #f0445288;
+}
