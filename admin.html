@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="es">
 <head>
@@ -30,6 +29,10 @@ label{display:block;color:#d4dbea}
 .error{color:#ff9ba5}
 .ok{color:#8fe0ae}
 small{color:var(--muted)}
+.event-preview{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.event-preview img,.event-thumb{width:110px;height:85px;object-fit:cover;border-radius:8px;border:1px solid #3a465b}
+.event-images{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.event-images img{width:min(180px,45%);max-height:160px;object-fit:cover;border-radius:8px}
 </style>
 </head>
 <body>
@@ -92,10 +95,21 @@ small{color:var(--muted)}
 <section id="events" class="tab card hidden">
 <h2>Eventos y promociones</h2>
 <form id="eventForm">
-<label>Título<input id="eventTitle" required maxlength="120"></label>
-<label>Fecha<input id="eventDate" placeholder="Ej. 15/02/2027"></label>
-<label>Detalles<textarea id="eventDetails" rows="3"></textarea></label>
-<button>Publicar evento</button>
+<label>Título
+<input id="eventTitle" required maxlength="120">
+</label>
+<label>Fecha
+<input id="eventDate" placeholder="Ej. 15/02/2027">
+</label>
+<label>Detalles
+<textarea id="eventDetails" rows="3"></textarea>
+</label>
+<label>Fotografías del evento (máximo 8, JPG/PNG/WEBP y 5 MB cada una)
+<input id="eventImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+</label>
+<div id="eventImagePreview" class="event-preview"></div>
+<button id="publishEvent">Publicar evento</button>
+<p id="eventMsg" class="muted"></p>
 </form>
 <div id="eventList"></div>
 </section>
@@ -288,26 +302,71 @@ async function loadEvents(){
  const d=await api('/api/admin/events');
  $('#eventList').innerHTML=d.events.map(x=>`
  <article class="item">
- <b>${esc(x.title)}</b> · ${esc(x.event_date)}
- <p>${esc(x.details)}</p>
+  <b>${esc(x.title)}</b> · ${esc(x.event_date)}
+  <p>${esc(x.details)}</p>
+  ${(Array.isArray(x.image_urls)&&x.image_urls.length)?`<div class="event-images">${x.image_urls.map(u=>`<img src="${esc(u)}" alt="Fotografía de ${esc(x.title)}" loading="lazy">`).join('')}</div>`:''}
  </article>`).join('')||'<p>No hay eventos.</p>';
+}
+
+function selectedEventFiles(){
+ return [...($('#eventImages').files||[])];
+}
+
+$('#eventImages').addEventListener('change',()=>{
+ const files=selectedEventFiles();
+ $('#eventImagePreview').innerHTML=files.map(f=>`<span>${esc(f.name)} · ${(f.size/1024/1024).toFixed(1)} MB</span>`).join(' · ');
+ $('#eventMsg').textContent=files.length>8?'Selecciona como máximo 8 fotografías.':'';
+});
+
+async function uploadEventImage(file){
+ if(file.size>5*1024*1024)throw Error(`${file.name}: supera los 5 MB.`);
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error(`${file.name}: formato no permitido.`);
+ const data=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');
+  reader.onerror=()=>reject(Error('No se pudo leer '+file.name));
+  reader.readAsDataURL(file);
+ });
+ const result=await api('/api/admin/events/upload',{
+  method:'POST',
+  body:JSON.stringify({mime_type:file.type,data})
+ });
+ return result.url;
 }
 
 $('#eventForm').onsubmit=async e=>{
  e.preventDefault();
+ const button=$('#publishEvent');
+ button.disabled=true;
  try{
+  const files=selectedEventFiles();
+  if(files.length>8)throw Error('Puedes subir como máximo 8 fotografías por evento.');
+  $('#eventMsg').textContent='Subiendo fotografías…';
+  const image_urls=[];
+  for(let i=0;i<files.length;i++){
+   $('#eventMsg').textContent=`Subiendo fotografía ${i+1} de ${files.length}…`;
+   image_urls.push(await uploadEventImage(files[i]));
+  }
+  $('#eventMsg').textContent='Publicando evento…';
   await api('/api/admin/events',{
    method:'POST',
    body:JSON.stringify({
     title:$('#eventTitle').value,
     event_date:$('#eventDate').value,
-    details:$('#eventDetails').value
+    details:$('#eventDetails').value,
+    image_urls
    })
   });
   e.target.reset();
+  $('#eventImagePreview').innerHTML='';
+  $('#eventMsg').textContent='Evento publicado correctamente.';
+  $('#eventMsg').className='ok';
   await loadEvents();
  }catch(error){
-  alert(error.message);
+  $('#eventMsg').textContent=error.message;
+  $('#eventMsg').className='error';
+ }finally{
+  button.disabled=false;
  }
 };
 
@@ -321,13 +380,9 @@ function esc(s){
  }[c]));
 }
 
-/* Comprobar la sesión correctamente.
-   No abrir el panel si el servidor responde con error. */
 api('/api/admin/summary')
  .then(()=>showApp())
- .catch(()=>{
-  showLogin();
- });
+ .catch(()=>showLogin());
 </script>
 </body>
 </html>
