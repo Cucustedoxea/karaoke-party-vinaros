@@ -24,7 +24,7 @@
       <a href="#eventos">Eventos y concursos</a>
       <a href="#galeria">Galería</a>
       <a href="#horarios">Horarios</a>
-      <a href="#contacto">Ubicación y contacto</a>
+      <a href="#contacto">Contacto</a>
       <a href="#opinion">Tu opinión nos importa</a>
       <a href="#sobre-nosotros">Sobre nosotros</a>
     </nav>
@@ -49,12 +49,20 @@
         <p class="tagline">TU VOZ. TU ESCENARIO. TU NOCHE.</p>
         <p>La noche es tuya. Ven a cantar y compartir tu escenario favorito.</p>
         <a class="button outline" href="#karaoke">Descubrir el karaoke <span>↗</span></a>
-        <a class="open-pill" id="openStatusLink" href="#horarios" aria-label="Consultar horarios y estado de apertura">
-          <i></i><span id="openStatus">Consultando horario...</span><span class="status-arrow">↗</span>
-        </a>
+        <div class="open-pill"><i></i><span id="openStatus">Consulta nuestros horarios</span></div>
       </div>
       <div class="hero-art hero-logo-art">
         <img class="hero-logo" src="logo.webp" alt="Logotipo oficial de Karaoke Party Vinaròs">
+        <div class="hero-contact-strip" id="heroContactStrip">
+          <div class="hero-social-links" aria-label="Redes sociales">
+            <a id="heroInstagram" href="#" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
+            <a id="heroFacebook" href="#" target="_blank" rel="noopener" aria-label="Facebook">f</a>
+            <a id="heroTiktok" href="#" target="_blank" rel="noopener" aria-label="TikTok">♪</a>
+          </div>
+          <a class="hero-contact-item" href="tel:+34645638299"><span>☎</span> +34 645 638 299</a>
+          <a class="hero-contact-item" href="https://wa.me/34645638299" target="_blank" rel="noopener"><span>◉</span> WhatsApp</a>
+          <a class="hero-contact-item" href="mailto:info@karaokepartyvinaros.com"><span>✉</span> info@karaokepartyvinaros.com</a>
+        </div>
       </div>
     </section>
 
@@ -63,9 +71,21 @@
       <h2>EL KARAOKE</h2>
       <p class="lead">Un espacio para cantar, celebrar y compartir la noche. Estamos preparando cada detalle para darte la bienvenida.</p>
       <div class="feature-grid">
-        <article class="feature"><span>♫</span><h3>Tu escenario</h3><p>Elige tu canción y conviértete en protagonista.</p></article>
-        <article class="feature"><span>✦</span><h3>Tu gente</h3><p>Ven con amigos y comparte una noche diferente.</p></article>
-        <article class="feature"><span>♪</span><h3>Tu noche</h3><p>Un ambiente para disfrutar de la música y la compañía.</p></article>
+        <article class="feature">
+          <span>♫</span>
+          <h3>Tu escenario</h3>
+          <p>Elige tu canción y conviértete en protagonista.</p>
+        </article>
+        <article class="feature">
+          <span>✦</span>
+          <h3>Tu gente</h3>
+          <p>Ven con amigos y comparte una noche diferente.</p>
+        </article>
+        <article class="feature">
+          <span>♪</span>
+          <h3>Tu noche</h3>
+          <p>Un ambiente para disfrutar de la música y la compañía.</p>
+        </article>
       </div>
     </section>
 
@@ -94,22 +114,25 @@
       <h2>EVENTOS Y CONCURSOS</h2>
       <p class="lead">Descubre nuestras próximas fiestas, concursos y celebraciones.</p>
       <div id="publicEvents" class="events-grid">
-        <div class="empty-state"><span>▦</span><p>Cargando eventos...</p></div>
+        <div class="empty-state">
+          <span>▦</span>
+          <p>Cargando eventos...</p>
+        </div>
       </div>
     </section>
 
     <section class="panel section-panel page-section" id="galeria" data-page="galeria">
       <span class="eyebrow">ASÍ SE VIVE LA NOCHE</span>
       <h2>GALERÍA</h2>
-      <div class="empty-state"><span>♫</span><p>Estamos preparando la galería. Las fotografías oficiales estarán disponibles próximamente.</p></div>
+      <div class="empty-state">
+        <span>♫</span>
+        <p>Estamos preparando la galería. Las fotografías oficiales estarán disponibles próximamente.</p>
+      </div>
     </section>
 
     <section class="panel section-panel page-section" id="horarios" data-page="horarios">
       <span class="eyebrow">TE ESPERAMOS</span>
       <h2>HORARIOS</h2>
-      <div class="current-status" id="currentStatus" aria-live="polite">
-        <i></i><span id="currentStatusText">Consultando estado...</span>
-      </div>
       <div class="hours-grid">
         <div class="hours-card">
           <span class="gold-icon">☀</span>
@@ -132,26 +155,39 @@
 
     <section class="panel section-panel page-section" id="contacto" data-page="contacto">
       <span class="eyebrow">VEN A VERNOS</span>
-      <h2>UBICACIÓN Y CONTACTO</h2>
-      <p class="lead">Visítanos en Vinaròs. Consulta la dirección para llegar.</p>
+      <h2>CONTACTO</h2>
+      <p class="lead">Ponte en contacto con Karaoke Party Vinaròs.</p>
       <div class="contact-card">
         <div class="contact-main">
           <span class="gold-icon">♫</span>
-          <div><small>ESTABLECIMIENTO</small><h3>Karaoke Party Vinaròs</h3></div>
-        </div>
-        <div class="contact-row">
-          <span class="gold-icon">⌖</span>
-          <div><small>DIRECCIÓN</small><p>Carrer de l'Àngel, 11<br>12500 Vinaròs, Castelló, España.</p></div>
+          <div>
+            <small>ESTABLECIMIENTO</small>
+            <h3>Karaoke Party Vinaròs</h3>
+          </div>
         </div>
         <div class="contact-grid">
-          <div class="contact-row"><span class="gold-icon">⌕</span><div><small>TELÉFONO</small><p class="pending">Pendiente de añadir</p></div></div>
-          <div class="contact-row"><span class="gold-icon">◉</span><div><small>WHATSAPP</small><p class="pending">Pendiente de añadir</p></div></div>
-          <div class="contact-row"><span class="gold-icon">✉</span><div><small>CORREO ELECTRÓNICO</small><p class="pending">Pendiente de añadir</p></div></div>
+          <div class="contact-row">
+            <span class="gold-icon">⌕</span>
+            <div>
+              <small>TELÉFONO</small>
+              <p><a href="tel:+34645638299">+34 645 638 299</a></p>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="gold-icon">◉</span>
+            <div>
+              <small>WHATSAPP</small>
+              <p><a href="https://wa.me/34645638299" target="_blank" rel="noopener">WhatsApp</a></p>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="gold-icon">✉</span>
+            <div>
+              <small>CORREO ELECTRÓNICO</small>
+              <p><a href="mailto:info@karaokepartyvinaros.com">info@karaokepartyvinaros.com</a></p>
+            </div>
+          </div>
         </div>
-        <div class="map-wrap">
-          <iframe title="Mapa de Karaoke Party Vinaròs" loading="lazy" src="https://www.google.com/maps?q=Carrer%20de%20l%27%C3%80ngel%2C%2011%2C%20Vinar%C3%B2s%2C%20Castell%C3%B3&output=embed"></iframe>
-        </div>
-        <a class="button gold" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Carrer+de+l%27%C3%80ngel+11+12500+Vinar%C3%B2s+Castell%C3%B3">⌖ Cómo llegar ↗</a>
       </div>
     </section>
 
@@ -177,7 +213,9 @@
       </form>
       <div class="reviews">
         <h3>Opiniones de nuestros visitantes</h3>
-        <div id="approvedReviews"><p class="rating-line">★★★★★ <span>Aún no hay opiniones publicadas.</span></p></div>
+        <div id="approvedReviews">
+          <p class="rating-line">★★★★★ <span>Aún no hay opiniones publicadas.</span></p>
+        </div>
       </div>
     </section>
 
@@ -198,17 +236,21 @@
 
   <footer>
     <span>© 2026 Karaoke Party Vinaròs</span>
-    <span class="footer-address">Carrer de l'Àngel, 11 · 12500 Vinaròs, Castelló, España.</span>
     <span>Tu voz. Tu escenario. Tu noche.</span>
   </footer>
 
-  <button class="chat-launcher" id="chatLauncher" aria-label="Abrir asistente virtual"><span>✦</span><small>IA</small></button>
+  <button class="chat-launcher" id="chatLauncher" aria-label="Abrir asistente virtual">
+    <span>✦</span><small>IA</small>
+  </button>
 
   <aside class="chat-panel" id="chatPanel" aria-label="Asistente virtual" aria-hidden="true">
     <div class="chat-head">
       <div>
         <span class="chat-avatar">✦</span>
-        <div><b>Asistente Karaoke Party</b><small>Ayuda virtual · disponible</small></div>
+        <div>
+          <b>Asistente Karaoke Party</b>
+          <small>Ayuda virtual · disponible</small>
+        </div>
       </div>
       <button id="chatClose" aria-label="Cerrar chat">×</button>
     </div>
@@ -232,6 +274,32 @@
     <p class="chat-foot">Asistente informativo. El micrófono requiere permiso. Confirma los datos directamente con el local.</p>
   </aside>
 
+  <script>
+    (async()=>{
+      try{
+        const response=await fetch('/api/social-links',{cache:'no-store'});
+        if(!response.ok)return;
+        const links=await response.json();
+        const entries=[
+          ['heroInstagram',links.instagram],
+          ['heroFacebook',links.facebook],
+          ['heroTiktok',links.tiktok]
+        ];
+        for(const [id,url] of entries){
+          const el=document.getElementById(id);
+          if(url && /^https?:\/\//i.test(url)){
+            el.href=url;
+          } else {
+            el.removeAttribute('target');
+            el.href='#';
+            el.setAttribute('aria-disabled','true');
+          }
+        }
+      }catch(error){
+        console.warn('No se pudieron cargar las redes sociales',error);
+      }
+    })();
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
