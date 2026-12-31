@@ -1,4 +1,3 @@
-
 :root {
   --bg: #08090d;
   --panel: #0d111d;
@@ -139,14 +138,22 @@ nav a.active {
   box-shadow: 0 20px 70px #0004;
 }
 
+/* PORTADA: TEXTO A LA IZQUIERDA Y LOGO A LA DERECHA */
+
 .hero {
-  min-height: 570px;
-  padding: 70px 7%;
+  min-height: 500px;
+  padding: 55px 7%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
-  gap: 35px;
+  gap: 25px;
   overflow: hidden;
+}
+
+.hero-copy {
+  min-width: 0;
+  position: relative;
+  z-index: 2;
 }
 
 .eyebrow {
@@ -159,7 +166,7 @@ nav a.active {
 
 .hero h1,
 h2 {
-  font: 800 clamp(52px, 6.2vw, 82px)/.87 var(--display);
+  font: 800 clamp(52px, 5.5vw, 76px)/.87 var(--display);
   letter-spacing: 1px;
   margin: 18px 0;
 }
@@ -229,16 +236,18 @@ h2 {
 
 .hero-art,
 .hero-logo-art {
-  min-height: 370px;
-  display: grid;
-  place-items: center;
+  min-height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
+  min-width: 0;
 }
 
 .hero-logo {
   display: block;
-  width: min(100%, 460px);
-  max-height: 460px;
+  width: min(100%, 370px);
+  max-height: 370px;
   object-fit: contain;
   filter: drop-shadow(0 12px 30px #0009);
 }
@@ -1047,16 +1056,22 @@ main .hero.page-section { margin-top: 46px; }
   nav.open { display: flex; }
   nav a { font-size: 12px; padding: 5px; }
 
+  /* En móvil, el texto y el logo se colocan uno debajo del otro. */
   .hero {
     grid-template-columns: 1fr;
-    padding: 48px 8%;
-    gap: 0;
+    padding: 42px 8%;
+    gap: 10px;
   }
 
   .hero-art,
-  .hero-logo-art { min-height: 280px; }
+  .hero-logo-art {
+    min-height: 260px;
+  }
 
-  .hero-logo { width: min(100%, 340px); }
+  .hero-logo {
+    width: min(100%, 300px);
+    max-height: 300px;
+  }
 
   .mic-ring {
     width: 245px;
@@ -1117,9 +1132,7 @@ main .hero.page-section { margin-top: 46px; }
   #eventos .event-card-content { padding: 14px; }
 }
 
-
-/* Indicador de apertura: verde cuando está abierto y rojo cuando está cerrado.
-   El JavaScript puede marcarlo con is-open / is-closed o data-open. */
+/* Indicador de apertura: verde cuando está abierto y rojo cuando está cerrado. */
 
 .open-pill.is-open,
 .open-pill.open,
