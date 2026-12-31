@@ -1,3 +1,4 @@
+
 // Navegación multipágina: cada apartado se muestra como una página independiente.
 const pageLabels={inicio:'Inicio',karaoke:'El karaoke',carta:'Carta de bebidas',eventos:'Eventos y concursos',galeria:'Galería',horarios:'Horarios',contacto:'Ubicación y contacto',opinion:'Tu opinión nos importa','sobre-nosotros':'Sobre nosotros'};
 const pageSections=[...document.querySelectorAll('[data-page]')];
@@ -65,17 +66,23 @@ ratingButtons.forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventListe
 async function loadApprovedReviews(){const root=document.getElementById('approvedReviews');if(!root)return;try{const r=await fetch('/api/reviews');const d=await r.json();root.innerHTML=d.reviews.length?d.reviews.map(x=>`<article class="review-entry"><b>${escapeHtml(x.alias)}</b> <span>${'★'.repeat(x.rating)}</span><p>${escapeHtml(x.comment)}</p>${x.admin_reply?`<p><b>Respuesta:</b> ${escapeHtml(x.admin_reply)}</p>`:''}</article>`).join(''):'<p class="rating-line">★★★★★ <span>Aún no hay opiniones publicadas.</span></p>';}catch{root.textContent='No se pudieron cargar las opiniones.'}}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-// Carga los eventos publicados desde el panel de administración.
+// Carga los eventos publicados y muestra sus fotografías.
 function loadPublicEvents(){
  const root=document.getElementById('publicEvents');
  if(!root)return;
  fetch('/api/events')
-  .then(response=>{if(!response.ok)throw new Error('No se pudieron cargar los eventos');return response.json();})
+  .then(response=>{
+   if(!response.ok)throw new Error('No se pudieron cargar los eventos');
+   return response.json();
+  })
   .then(data=>{
    root.replaceChildren();
    const events=Array.isArray(data.events)?data.events:[];
    if(!events.length){
-    root.innerHTML='<div class="empty-state event-empty"><span>▦</span><p>Estamos preparando nuestros próximos eventos. ¡Vuelve pronto!</p></div>';
+    const empty=document.createElement('div');
+    empty.className='empty-state event-empty';
+    empty.innerHTML='<span>▦</span><p>Estamos preparando nuestros próximos eventos. ¡Vuelve pronto!</p>';
+    root.append(empty);
     return;
    }
    events.forEach(event=>{
