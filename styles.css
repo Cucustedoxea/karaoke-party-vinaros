@@ -1201,3 +1201,101 @@ main .hero.page-section { margin-top: 46px; }
     max-height: 340px;
   }
 }
+/* ===== CONTACTO Y REDES SOCIALES ===== */
+
+.hero-contact-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.hero-social-links {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.hero-social-links a,
+.hero-contact-item {
+  color: #e5c16e !important;
+  text-decoration: none !important;
+  font-family: var(--sans);
+  font-size: 12px;
+  transition: .2s ease;
+}
+
+.hero-social-links a {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #66532f;
+  border-radius: 50%;
+  font-size: 19px;
+  background: #101521;
+}
+
+.hero-contact-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.hero-social-links a:hover,
+.hero-contact-item:hover {
+  color: #fff !important;
+  border-color: #e5c16e;
+  transform: translateY(-2px);
+}
+
+.hero-logo-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== INDICADOR ABIERTO / CERRADO ===== */
+
+.open-pill {
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.open-pill.is-open {
+  background: #123322 !important;
+  border: 1px solid #278a57 !important;
+  color: #a9efc5 !important;
+}
+
+.open-pill.is-open i {
+  background: #35d477 !important;
+  box-shadow: 0 0 10px #35d477 !important;
+}
+
+.open-pill.is-closed {
+  background: #35171b !important;
+  border: 1px solid #a43b43 !important;
+  color: #ffb5b8 !important;
+}
+
+.open-pill.is-closed i {
+  background: #f04452 !important;
+  box-shadow: 0 0 10px #f04452 !important;
+}
+
+@media (max-width: 760px) {
+  .hero-contact-strip {
+    margin-top: 10px;
+  }
+
+  .hero-contact-item {
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+}
