@@ -1,3 +1,4 @@
+
 import http from 'node:http';
 import pg from 'pg';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -74,6 +75,7 @@ async function initDb(){
  );
  ALTER TABLE events ADD COLUMN IF NOT EXISTS image_urls JSONB NOT NULL DEFAULT '[]'::jsonb;
  `);
+
  const count=await pool.query('SELECT COUNT(*)::int AS n FROM menu_items');
  if(count.rows[0].n===0){
   for(const x of seedMenu){
@@ -276,6 +278,7 @@ const server=http.createServer(async(req,res)=>{
  if(pathname.startsWith('/api/admin/')){
   if(!requireAdmin(req,res)) return;
   if(!pool) return json(res,503,{error:'Base de datos no configurada'});
+
   try{
    if(pathname==='/api/admin/events/upload'&&req.method==='POST'){
     const b=await readBody(req,8*1024*1024);
@@ -284,6 +287,7 @@ const server=http.createServer(async(req,res)=>{
     if(!supabaseUrl||!supabaseKey){
      return json(res,503,{error:'Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en Render'});
     }
+
     const mime=String(b.mime_type||'');
     const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
     if(!extensions[mime]) return json(res,400,{error:'Formato de imagen no permitido'});
@@ -291,6 +295,7 @@ const server=http.createServer(async(req,res)=>{
     if(!encoded||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return json(res,400,{error:'Imagen no válida'});
     const image=Buffer.from(encoded,'base64');
     if(!image.length||image.length>5*1024*1024) return json(res,400,{error:'Cada fotografía debe pesar como máximo 5 MB'});
+
     const objectPath=`events/${Date.now()}-${randomBytes(8).toString('hex')}.${extensions[mime]}`;
     let uploaded;
     try{
@@ -303,6 +308,7 @@ const server=http.createServer(async(req,res)=>{
      console.error('Supabase Storage connection:',e);
      return json(res,502,{error:'No se pudo conectar con Supabase Storage'});
     }
+
     if(!uploaded.ok){
      const detail=(await uploaded.text().catch(()=>'')).slice(0,500);
      console.error('Supabase Storage upload:',uploaded.status,detail);
@@ -411,6 +417,21 @@ const server=http.createServer(async(req,res)=>{
      [title,String(b.details||'').slice(0,1500),String(b.event_date||'').slice(0,40),JSON.stringify(imageUrls)]
     );
     return json(res,201,{event:r.rows[0]});
+   }
+
+   // NUEVO: eliminar un evento desde el panel de administración.
+   const eventDeleteMatch=pathname.match(/^\/api\/admin\/events\/(\d+)$/);
+   if(eventDeleteMatch&&req.method==='DELETE'){
+    const result=await pool.query(
+     'DELETE FROM events WHERE id=$1 RETURNING id',
+     [eventDeleteMatch[1]]
+    );
+
+    if(result.rowCount===0){
+     return json(res,404,{error:'El evento no existe o ya ha sido eliminado'});
+    }
+
+    return json(res,200,{ok:true,message:'Evento eliminado correctamente'});
    }
 
    return json(res,404,{error:'Ruta no encontrada'});
