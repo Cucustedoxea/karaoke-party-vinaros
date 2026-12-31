@@ -1,4 +1,3 @@
-
 // Navegación multipágina: cada apartado se muestra como una página independiente.
 const pageLabels={inicio:'Inicio',karaoke:'El karaoke',carta:'Carta de bebidas',eventos:'Eventos y concursos',galeria:'Galería',horarios:'Horarios',contacto:'Ubicación y contacto',opinion:'Tu opinión nos importa','sobre-nosotros':'Sobre nosotros'};
 const pageSections=[...document.querySelectorAll('[data-page]')];
@@ -65,6 +64,63 @@ function paintRating(){ratingButtons.forEach(x=>{const active=Number(x.dataset.r
 ratingButtons.forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{rating=Number(b.dataset.rating);paintRating();document.getElementById('reviewNote').textContent=`Has seleccionado ${rating} de 5 estrellas.`;});});
 async function loadApprovedReviews(){const root=document.getElementById('approvedReviews');if(!root)return;try{const r=await fetch('/api/reviews');const d=await r.json();root.innerHTML=d.reviews.length?d.reviews.map(x=>`<article class="review-entry"><b>${escapeHtml(x.alias)}</b> <span>${'★'.repeat(x.rating)}</span><p>${escapeHtml(x.comment)}</p>${x.admin_reply?`<p><b>Respuesta:</b> ${escapeHtml(x.admin_reply)}</p>`:''}</article>`).join(''):'<p class="rating-line">★★★★★ <span>Aún no hay opiniones publicadas.</span></p>';}catch{root.textContent='No se pudieron cargar las opiniones.'}}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// Carga los eventos publicados desde el panel de administración.
+function loadPublicEvents(){
+ const root=document.getElementById('publicEvents');
+ if(!root)return;
+ fetch('/api/events')
+  .then(response=>{if(!response.ok)throw new Error('No se pudieron cargar los eventos');return response.json();})
+  .then(data=>{
+   root.replaceChildren();
+   const events=Array.isArray(data.events)?data.events:[];
+   if(!events.length){
+    root.innerHTML='<div class="empty-state event-empty"><span>▦</span><p>Estamos preparando nuestros próximos eventos. ¡Vuelve pronto!</p></div>';
+    return;
+   }
+   events.forEach(event=>{
+    const card=document.createElement('article');
+    card.className='event-card';
+    const images=Array.isArray(event.image_urls)?event.image_urls.filter(url=>typeof url==='string'&&/^https:\/\//i.test(url)):[];
+    if(images.length){
+     const gallery=document.createElement('div');
+     gallery.className='event-photo-gallery';
+     images.slice(0,8).forEach((url,index)=>{
+      const img=document.createElement('img');
+      img.src=url;
+      img.alt=`Fotografía ${index+1} del evento ${event.title||''}`;
+      img.loading='lazy';
+      img.addEventListener('click',()=>window.open(url,'_blank','noopener,noreferrer'));
+      gallery.append(img);
+     });
+     card.append(gallery);
+    }
+    const content=document.createElement('div');
+    content.className='event-card-content';
+    const title=document.createElement('h3');
+    title.textContent=event.title||'Evento';
+    content.append(title);
+    if(event.event_date){
+     const date=document.createElement('div');
+     date.className='event-date';
+     date.textContent=event.event_date;
+     content.append(date);
+    }
+    if(event.details){
+     const details=document.createElement('p');
+     details.textContent=event.details;
+     content.append(details);
+    }
+    card.append(content);
+    root.append(card);
+   });
+  })
+  .catch(error=>{
+   console.error('Eventos:',error);
+   root.innerHTML='<div class="empty-state event-empty"><span>▦</span><p>Ahora mismo no se pueden cargar los eventos. Inténtalo más tarde.</p></div>';
+  });
+}
+loadPublicEvents();
 loadApprovedReviews();
 document.getElementById('reviewForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,note=document.getElementById('reviewNote'),submit=form.querySelector('button[type=submit]');if(!rating){note.textContent='Selecciona una valoración antes de enviar.';return;}const alias=document.getElementById('reviewAlias').value.trim(),comment=document.getElementById('reviewText').value.trim();if(!alias||!comment){note.textContent='Completa tu nombre o alias y el comentario.';return;}submit.disabled=true;note.textContent='Enviando tu opinión…';try{const r=await fetch('/api/reviews',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({alias,rating,comment})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`No se pudo enviar (HTTP ${r.status})`);note.textContent=d.message||'Gracias. Tu opinión queda pendiente de aprobación.';form.reset();rating=0;paintRating();}catch(err){note.textContent=`No se ha podido enviar: ${err.message}. Inténtalo de nuevo.`;}finally{submit.disabled=false;}});
 document.getElementById('menuToggle').addEventListener('click',()=>{const nav=document.getElementById('mainNav'),open=nav.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(open))});document.querySelectorAll('#mainNav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('mainNav').classList.remove('open')));
