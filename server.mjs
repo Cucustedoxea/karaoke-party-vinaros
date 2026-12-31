@@ -1,4 +1,3 @@
-
 import http from 'node:http';
 import pg from 'pg';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -70,8 +69,10 @@ async function initDb(){
   details TEXT NOT NULL DEFAULT '',
   event_date TEXT NOT NULL DEFAULT '',
   active BOOLEAN NOT NULL DEFAULT TRUE,
+  image_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
  );
+ ALTER TABLE events ADD COLUMN IF NOT EXISTS image_urls JSONB NOT NULL DEFAULT '[]'::jsonb;
  `);
  const count=await pool.query('SELECT COUNT(*)::int AS n FROM menu_items');
  if(count.rows[0].n===0){
@@ -93,11 +94,14 @@ function json(res,status,data){
 }
 
 async function readBody(req,limit=20000){
- let raw='';
+ const chunks=[];
+ let size=0;
  for await(const c of req){
-  raw+=c;
-  if(raw.length>limit) throw new Error('Solicitud demasiado grande');
+  size+=c.length;
+  if(size>limit) throw new Error('Solicitud demasiado grande');
+  chunks.push(c);
  }
+ const raw=Buffer.concat(chunks).toString('utf8');
  return raw?JSON.parse(raw):{};
 }
 
@@ -225,6 +229,17 @@ const server=http.createServer(async(req,res)=>{
   }
  }
 
+ if(pathname==='/api/events'&&req.method==='GET'){
+  if(!pool) return json(res,503,{error:'Base de datos no configurada'});
+  try{
+   const r=await pool.query("SELECT id,title,details,event_date,image_urls,created_at FROM events WHERE active=true ORDER BY created_at DESC");
+   return json(res,200,{events:r.rows});
+  }catch(e){
+   console.error('Public events:',e);
+   return json(res,500,{error:'No se pudieron cargar los eventos'});
+  }
+ }
+
  if(pathname==='/api/admin/login'&&req.method==='POST'){
   try{
    const b=await readBody(req);
@@ -262,6 +277,40 @@ const server=http.createServer(async(req,res)=>{
   if(!requireAdmin(req,res)) return;
   if(!pool) return json(res,503,{error:'Base de datos no configurada'});
   try{
+   if(pathname==='/api/admin/events/upload'&&req.method==='POST'){
+    const b=await readBody(req,8*1024*1024);
+    const supabaseUrl=(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,'');
+    const supabaseKey=(process.env.SUPABASE_SERVICE_ROLE_KEY||'').trim();
+    if(!supabaseUrl||!supabaseKey){
+     return json(res,503,{error:'Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en Render'});
+    }
+    const mime=String(b.mime_type||'');
+    const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+    if(!extensions[mime]) return json(res,400,{error:'Formato de imagen no permitido'});
+    const encoded=String(b.data||'');
+    if(!encoded||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return json(res,400,{error:'Imagen no válida'});
+    const image=Buffer.from(encoded,'base64');
+    if(!image.length||image.length>5*1024*1024) return json(res,400,{error:'Cada fotografía debe pesar como máximo 5 MB'});
+    const objectPath=`events/${Date.now()}-${randomBytes(8).toString('hex')}.${extensions[mime]}`;
+    let uploaded;
+    try{
+     uploaded=await fetch(`${supabaseUrl}/storage/v1/object/event-images/${objectPath}`,{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${supabaseKey}`,'apikey':supabaseKey,'Content-Type':mime,'x-upsert':'false'},
+      body:image
+     });
+    }catch(e){
+     console.error('Supabase Storage connection:',e);
+     return json(res,502,{error:'No se pudo conectar con Supabase Storage'});
+    }
+    if(!uploaded.ok){
+     const detail=(await uploaded.text().catch(()=>'')).slice(0,500);
+     console.error('Supabase Storage upload:',uploaded.status,detail);
+     return json(res,502,{error:`Supabase no pudo guardar la fotografía (HTTP ${uploaded.status})`});
+    }
+    return json(res,201,{url:`${supabaseUrl}/storage/v1/object/public/event-images/${objectPath}`});
+   }
+
    if(pathname==='/api/admin/summary'&&req.method==='GET'){
     const [reviews,reservations,events]=await Promise.all([
      pool.query("SELECT COUNT(*)::int n FROM reviews WHERE status='pending'"),
@@ -354,9 +403,12 @@ const server=http.createServer(async(req,res)=>{
     const b=await readBody(req);
     const title=String(b.title||'').trim().slice(0,120);
     if(!title) return json(res,400,{error:'Falta el título'});
+    const supabaseUrl=(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,'');
+    const imagePrefix=supabaseUrl?`${supabaseUrl}/storage/v1/object/public/event-images/`:'';
+    const imageUrls=Array.isArray(b.image_urls)?b.image_urls.filter(u=>typeof u==='string'&&imagePrefix&&u.startsWith(imagePrefix)).slice(0,8):[];
     const r=await pool.query(
-     'INSERT INTO events(title,details,event_date) VALUES($1,$2,$3) RETURNING *',
-     [title,String(b.details||'').slice(0,1500),String(b.event_date||'').slice(0,40)]
+     'INSERT INTO events(title,details,event_date,image_urls) VALUES($1,$2,$3,$4::jsonb) RETURNING *',
+     [title,String(b.details||'').slice(0,1500),String(b.event_date||'').slice(0,40),JSON.stringify(imageUrls)]
     );
     return json(res,201,{event:r.rows[0]});
    }
