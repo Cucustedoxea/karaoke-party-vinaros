@@ -1,4 +1,3 @@
-
 import http from 'node:http';
 import pg from 'pg';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -74,6 +73,15 @@ async function initDb(){
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
  );
  ALTER TABLE events ADD COLUMN IF NOT EXISTS image_urls JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+ CREATE TABLE IF NOT EXISTS site_social_links (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK(id=1),
+  instagram TEXT NOT NULL DEFAULT '',
+  facebook TEXT NOT NULL DEFAULT '',
+  tiktok TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+ );
+ INSERT INTO site_social_links(id) VALUES(1) ON CONFLICT(id) DO NOTHING;
  `);
 
  const count=await pool.query('SELECT COUNT(*)::int AS n FROM menu_items');
@@ -239,6 +247,17 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){
    console.error('Public events:',e);
    return json(res,500,{error:'No se pudieron cargar los eventos'});
+  }
+ }
+
+ if(pathname==='/api/social-links'&&req.method==='GET'){
+  if(!pool) return json(res,200,{instagram:'',facebook:'',tiktok:''});
+  try{
+   const r=await pool.query('SELECT instagram,facebook,tiktok FROM site_social_links WHERE id=1');
+   return json(res,200,r.rows[0]||{instagram:'',facebook:'',tiktok:''});
+  }catch(e){
+   console.error('Public social links:',e);
+   return json(res,500,{error:'No se pudieron cargar las redes sociales'});
   }
  }
 
@@ -419,19 +438,47 @@ const server=http.createServer(async(req,res)=>{
     return json(res,201,{event:r.rows[0]});
    }
 
-   // NUEVO: eliminar un evento desde el panel de administración.
    const eventDeleteMatch=pathname.match(/^\/api\/admin\/events\/(\d+)$/);
    if(eventDeleteMatch&&req.method==='DELETE'){
     const result=await pool.query(
      'DELETE FROM events WHERE id=$1 RETURNING id',
      [eventDeleteMatch[1]]
     );
-
     if(result.rowCount===0){
      return json(res,404,{error:'El evento no existe o ya ha sido eliminado'});
     }
-
     return json(res,200,{ok:true,message:'Evento eliminado correctamente'});
+   }
+
+   if(pathname==='/api/admin/social-links'&&req.method==='GET'){
+    const r=await pool.query('SELECT instagram,facebook,tiktok FROM site_social_links WHERE id=1');
+    return json(res,200,r.rows[0]||{instagram:'',facebook:'',tiktok:''});
+   }
+
+   if(pathname==='/api/admin/social-links'&&req.method==='PUT'){
+    const b=await readBody(req);
+    const cleanUrl=(value,label)=>{
+     const v=String(value||'').trim();
+     if(!v)return '';
+     let u;
+     try{u=new URL(v);}catch{throw new Error(`El enlace de ${label} no es válido`);}
+     if(u.protocol!=='https:'&&u.protocol!=='http:')throw new Error(`El enlace de ${label} debe comenzar por https://`);
+     return u.toString().slice(0,500);
+    };
+    let instagram,facebook,tiktok;
+    try{
+     instagram=cleanUrl(b.instagram,'Instagram');
+     facebook=cleanUrl(b.facebook,'Facebook');
+     tiktok=cleanUrl(b.tiktok,'TikTok');
+    }catch(e){
+     return json(res,400,{error:e.message});
+    }
+    await pool.query(
+     `INSERT INTO site_social_links(id,instagram,facebook,tiktok) VALUES(1,$1,$2,$3)
+      ON CONFLICT(id) DO UPDATE SET instagram=EXCLUDED.instagram,facebook=EXCLUDED.facebook,tiktok=EXCLUDED.tiktok,updated_at=NOW()`,
+     [instagram,facebook,tiktok]
+    );
+    return json(res,200,{ok:true});
    }
 
    return json(res,404,{error:'Ruta no encontrada'});
